@@ -52,6 +52,15 @@ function extractHTML(t) {
   const e = t.toLowerCase().lastIndexOf("</html>");
   return e > s ? t.slice(s, e + 7) : t.slice(s);
 }
+// The server stream can carry [[STATUS]] lines and one [[RESEARCH]] block
+// before the actual result. Pull them out.
+function parseStream(raw) {
+  let research = "";
+  let t = raw.replace(/\[\[RESEARCH\]\]([\s\S]*?)\[\[\/RESEARCH\]\]/, (_, r) => { research = r; return ""; });
+  const statuses = [...t.matchAll(/\[\[STATUS\]\]([^\n]*)\n?/g)].map((m) => m[1]);
+  t = t.replace(/\[\[STATUS\]\][^\n]*\n?/g, "").replace(/\[\[RESEARCH\]\][\s\S]*$/, "");
+  return { body: t.replace(/^\s+/, ""), status: statuses[statuses.length - 1] || "", research };
+}
 function splitError(t) {
   const i = t.indexOf("[[ERROR]]");
   return i < 0 ? [t, ""] : [t.slice(0, i).trimEnd(), t.slice(i + 9).trim()];
@@ -127,7 +136,7 @@ function Home({ open, profileDone, onProfile }) {
         {TOOLS.map((t, i) => (
           <button key={t.id} className="ch-card" onClick={() => open(t.id)}>
             <div style={{ color: GOLD, fontSize: 12, letterSpacing: 2, marginBottom: 8 }}>{String(i + 1).padStart(2, "0")}</div>
-            <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>{t.name}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>{t.name}{t.fields.some((f) => f.research) && <span style={{ marginLeft: 8, fontSize: 10, letterSpacing: 1, color: INK, background: GOLD, borderRadius: 4, padding: "2px 6px", verticalAlign: "middle" }}>LIVE DATA</span>}</div>
             <div style={{ color: MUT, fontSize: 14, lineHeight: 1.45 }}>{t.tagline}</div>
           </button>
         ))}
@@ -149,9 +158,8 @@ function Profile({ profile, setProfile, done }) {
   );
 }
 
-function Output({ tool, text, streaming }) {
+function Output({ tool, body, streaming }) {
   const [tab, setTab] = useState("preview");
-  const [body] = splitError(text);
   const html = useMemo(() => {
     if (tool.format !== "markdown") return "";
     return DOMPurify.sanitize(marked.parse(body, { gfm: true, breaks: false }));
@@ -183,6 +191,7 @@ function ToolView({ tool, profile }) {
   const histKey = "ch_hist_" + tool.id;
   const [values, setValues] = useState(() => load("ch_in_" + tool.id, {}));
   const [text, setText] = useState("");
+  const [savedResearch, setSavedResearch] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [err, setErr] = useState("");
   const [revision, setRevision] = useState("");
@@ -193,7 +202,10 @@ function ToolView({ tool, profile }) {
 
   useEffect(() => save("ch_in_" + tool.id, values), [values, tool.id]);
 
-  const [body, streamErr] = splitError(text);
+  const parsed = parseStream(text);
+  const research = parsed.research || savedResearch;
+  const [body, streamErr] = splitError(parsed.body);
+  const usesResearch = tool.fields.some((f) => f.research);
   const deliverable = tool.format === "html" ? extractHTML(body) : body;
 
   async function run(rev) {
@@ -201,16 +213,22 @@ function ToolView({ tool, profile }) {
     if (!rev && missing.length) { setErr("Fill in: " + missing.map((f) => f.label).join(", ")); return; }
     setErr(""); setStreaming(true);
     const previous = rev ? deliverable : "";
-    setText("");
+    setText(""); if (!rev) setSavedResearch("");
     setTimeout(() => outRef.current && outRef.current.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     const controller = new AbortController();
     abortRef.current = controller;
     try {
       const inputs = tool.fields.map((f) => ({ label: f.label, value: values[f.key] || (f.type === "select" ? f.options[0] : "") })).filter((p) => p.value.trim());
-      const full = await streamRun({ tool: tool.id, inputs, profile: pairs(PROFILE_FIELDS, profile), previous, revision: rev || "" }, setText, controller.signal);
-      const [okBody, e] = splitError(full);
+      const researchVals = {};
+      tool.fields.filter((f) => f.research).forEach((f) => { researchVals[f.key] = values[f.key] || (f.type === "select" ? f.options[0] : ""); });
+      const keepResearch = research;
+      const full = await streamRun({ tool: tool.id, inputs, profile: pairs(PROFILE_FIELDS, profile), previous, revision: rev || "", research: researchVals, researchText: rev ? keepResearch : "" }, setText, controller.signal);
+      const pf = parseStream(full);
+      const [okBody, e] = splitError(pf.body);
+      const usedResearch = pf.research || (rev ? keepResearch : "");
+      if (rev) setSavedResearch(keepResearch);
       if (okBody.trim() && !e) {
-        const entry = { at: new Date().toISOString(), title: (values[tool.fields.find((f) => f.type !== "select")?.key] || tool.name).slice(0, 60) + (rev ? " (revised)" : ""), text: okBody };
+        const entry = { at: new Date().toISOString(), title: (values[tool.fields.find((f) => f.type !== "select")?.key] || tool.name).slice(0, 60) + (rev ? " (revised)" : ""), text: okBody, research: usedResearch };
         const h = [entry, ...history].slice(0, 15);
         setHistory(h); save(histKey, h);
       }
@@ -227,7 +245,7 @@ function ToolView({ tool, profile }) {
   return (
     <div>
       <h2 style={{ color: CREAM, fontFamily: "Georgia, serif", fontWeight: 400, margin: "0 0 4px" }}>{tool.name}</h2>
-      <p style={{ color: MUT, fontFamily: FONT, margin: "0 0 20px" }}>{tool.tagline}</p>
+      <p style={{ color: MUT, fontFamily: FONT, margin: "0 0 20px" }}>{tool.tagline}{usesResearch && <span style={{ color: GOLD }}> Fill in the live-data fields and it pulls real public data first.</span>}</p>
 
       <div style={{ background: PANEL, border: `1px solid ${LINE}`, borderRadius: 14, padding: 20, marginBottom: 20 }}>
         <div className="ch-two">
@@ -254,8 +272,14 @@ function ToolView({ tool, profile }) {
               <button style={ghost} onClick={() => download(`${tool.id}.${ext}`, deliverable, ext === "html" ? "text/html" : "text/markdown")}>Download .{ext}</button>
             </div>
           )}
-          {streaming && !body && <div style={{ color: MUT, fontFamily: FONT }}>Thinking it through...</div>}
-          <Output tool={tool} text={text} streaming={streaming} />
+          {streaming && !body && <div style={{ color: GOLD, fontFamily: FONT }}>{parsed.status && parsed.status !== "Writing..." ? parsed.status : "Thinking it through..."}</div>}
+          {research && (
+            <details style={{ margin: "0 0 14px", fontFamily: FONT }}>
+              <summary style={{ color: GOLD, cursor: "pointer", fontSize: 13, letterSpacing: 1, textTransform: "uppercase" }}>Live data pulled for this result</summary>
+              <pre style={{ background: INK, color: MUT, padding: 12, borderRadius: 8, maxHeight: 360, overflow: "auto", whiteSpace: "pre-wrap", fontSize: 12, marginTop: 8 }}>{research}</pre>
+            </details>
+          )}
+          <Output tool={tool} body={body} streaming={streaming} />
           {streamErr && <div style={{ color: RED, fontFamily: FONT, marginTop: 12 }}>{streamErr}</div>}
           {!streaming && body && (
             <div style={{ marginTop: 18, borderTop: `1px solid ${LINE}`, paddingTop: 16 }}>
@@ -276,7 +300,7 @@ function ToolView({ tool, profile }) {
             <div key={h.at + i} style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", padding: "10px 0", borderBottom: `1px solid ${LINE}`, fontFamily: FONT }}>
               <div style={{ color: CREAM, fontSize: 14 }}>{h.title}<span style={{ color: MUT, fontSize: 12 }}> · {new Date(h.at).toLocaleString()}</span></div>
               <div style={{ display: "flex", gap: 8 }}>
-                <button style={ghost} disabled={streaming} onClick={() => { setText(h.text); setErr(""); outRef.current && outRef.current.scrollIntoView({ behavior: "smooth" }); }}>Open</button>
+                <button style={ghost} disabled={streaming} onClick={() => { setText(h.text); setSavedResearch(h.research || ""); setErr(""); outRef.current && outRef.current.scrollIntoView({ behavior: "smooth" }); }}>Open</button>
                 <button style={{ ...ghost, color: MUT, borderColor: LINE }} onClick={() => { const n = history.filter((_, j) => j !== i); setHistory(n); save(histKey, n); }}>Delete</button>
               </div>
             </div>

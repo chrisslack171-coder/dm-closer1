@@ -6,12 +6,14 @@
 //
 // SETUP (one time):
 //   Vercel → Project → Settings → Environment Variables → ANTHROPIC_API_KEY
-//   Optional: CLAUDE_MODEL to override the model (default claude-opus-5-5).
+//   For live research (scraping): APIFY_TOKEN (same one Viral Flipper uses).
+//   Optional: APIFY_MAX_USD_PER_RUN (default 0.30), CLAUDE_MODEL to override the model (default claude-opus-5-5).
 //   Edit ALLOWED below to your real domain(s) before launch.
 // =============================================================================
 
 import Anthropic from "@anthropic-ai/sdk";
 import { PROMPTS } from "./_lib/prompts.js";
+import { runResearch } from "./_lib/research.js";
 
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
 
@@ -51,7 +53,7 @@ export default async function handler(req, res) {
   if (!originAllowed(req)) return res.status(403).json({ error: "Forbidden" });
   if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: "Server not configured (missing ANTHROPIC_API_KEY)" });
 
-  const { tool, inputs, profile, previous, revision } = req.body || {};
+  const { tool, inputs, profile, previous, revision, research, researchText } = req.body || {};
   const spec = PROMPTS[tool];
   if (!spec) return res.status(400).json({ error: "Unknown tool" });
 
@@ -61,7 +63,30 @@ export default async function handler(req, res) {
     block("BUSINESS PROFILE", profile),
     block("TOOL INPUTS", inputs),
   ].filter(Boolean);
-  if (parts.length < 3) return res.status(400).json({ error: "Fill in at least one field first." });
+  if (!block("TOOL INPUTS", inputs)) return res.status(400).json({ error: "Fill in at least one field first." });
+
+  const client = new Anthropic();
+  res.writeHead(200, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    "X-Accel-Buffering": "no",
+  });
+
+  // Live research first (skipped on revisions: the draft already used it).
+  const status = (m) => res.write(`[[STATUS]]${m}\n`);
+  const prevIn = str(previous, 120000);
+  if (!prevIn && research && typeof research === "object") {
+    const vals = {};
+    for (const [k, v] of Object.entries(research).slice(0, 10)) vals[k] = str(v, 1000);
+    const found = await runResearch(tool, vals, status);
+    if (found) {
+      parts.push(found.slice(0, 60000));
+      res.write(`[[RESEARCH]]${found.slice(0, 60000)}[[/RESEARCH]]`);
+    }
+  }
+  // On a revision, reuse the research the draft was built from (no new scrape, no extra cost).
+  if (prevIn && typeof researchText === "string" && researchText.trim()) parts.push(str(researchText, 60000));
+  status("Writing...");
 
   const messages = [{ role: "user", content: parts.join("\n\n") }];
   const prev = str(previous, 120000);
@@ -74,13 +99,6 @@ export default async function handler(req, res) {
         `Revise the deliverable above: ${rev}\n\nReturn the COMPLETE updated deliverable in the same format (not just the changed parts).`,
     });
   }
-
-  const client = new Anthropic();
-  res.writeHead(200, {
-    "Content-Type": "text/plain; charset=utf-8",
-    "Cache-Control": "no-cache, no-transform",
-    "X-Accel-Buffering": "no",
-  });
 
   try {
     const stream = client.beta.messages.stream({

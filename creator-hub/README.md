@@ -19,6 +19,27 @@ Every tool also has **Revise** (change the result with a plain instruction),
 **Copy**, **Download**, and **Saved results** (last 15 per tool, kept on the
 user's device). **My Business** is filled in once and feeds every tool.
 
+## Live data (Apify scraping)
+
+Six tools pull real public data before the AI writes (marked **LIVE DATA** in
+the app). Each result shows a "Live data pulled" panel so users see the proof.
+
+| Tool | What it pulls | Apify actor |
+|---|---|---|
+| Profile Builder | Real bio, link, followers, last 12 posts (IG or TikTok) | apify/instagram-scraper, clockworks/tiktok-profile-scraper |
+| Content Coach | Your last 20 posts + up to 3 competitors', with outliers ("8.5x usual views") | same as above |
+| Product Idea Finder | Real comments from an account's 3 most-discussed posts | apify/instagram-comment-scraper, clockworks/tiktok-comments-scraper |
+| Ad Maker | Live competitor ads from the Meta Ad Library, longest-running first | apify/facebook-ads-scraper |
+| Partner Hub | Real Instagram accounts for a search, with followers + engagement | apify/instagram-scraper |
+| Storefront Designer | Competitor Stan / Beacons / store pages | apify/rag-web-browser |
+
+- Leave the live-data fields blank and the tool works from typed inputs only (free).
+- If a scrape fails (private account, wrong handle, blocked), the tool says so
+  and still writes from the inputs. It never stops.
+- Revisions reuse the data already pulled, so they don't scrape or cost again.
+- Cost: each scrape is capped at $0.30 (`APIFY_MAX_USD_PER_RUN`). Typical runs
+  cost roughly $0.01–$0.25 depending on the tool.
+
 ## How it's built (same protection as DM Closer)
 
 - `api/run.js` — the ONE endpoint every tool calls. Streams the answer back so
@@ -32,7 +53,8 @@ user's device). **My Business** is filled in once and feeds every tool.
 
 1. In Vercel: **Add New → Project →** this repo, and set **Root Directory** to
    `creator-hub`. Vercel detects Vite and the `/api` function.
-2. **Settings → Environment Variables:** add `ANTHROPIC_API_KEY`. Redeploy.
+2. **Settings → Environment Variables:** add `ANTHROPIC_API_KEY` and
+   `APIFY_TOKEN` (the same token Viral Flipper uses). Redeploy.
    Optional: `CLAUDE_MODEL` to change the model (default `claude-opus-5-5`).
 3. Edit the `ALLOWED` list in `api/run.js` to your real domains, and remove
    `localhost` before launch, so other sites can't use your credits.

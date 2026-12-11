@@ -21,9 +21,9 @@ export const TOOLS = [
     tagline: "Bio, name field, highlights and pinned posts that convert.",
     format: "markdown",
     fields: [
-      { key: "platform", label: "Platform", type: "select", options: ["Instagram", "TikTok", "YouTube", "LinkedIn", "Threads", "X"] },
-      { key: "handle", label: "Handle", placeholder: "@yourhandle" },
-      { key: "current", label: "Current name field + bio (paste)", type: "textarea", placeholder: "Paste what's there now, or leave blank" },
+      { key: "platform", label: "Platform", type: "select", options: ["Instagram", "TikTok", "YouTube", "LinkedIn", "Threads", "X"], research: true },
+      { key: "handle", label: "Handle (we pull your real profile)", placeholder: "@yourhandle", research: true },
+      { key: "current", label: "Current name field + bio (only if not Instagram/TikTok)", type: "textarea", placeholder: "Instagram and TikTok are pulled automatically from your handle" },
       { key: "goal", label: "What should profile visitors do?", placeholder: "e.g. grab my free guide, book a call, buy my $27 template" },
     ],
   },
@@ -37,6 +37,8 @@ export const TOOLS = [
       { key: "problems", label: "Problems your audience talks about", type: "textarea", placeholder: "Questions in your DMs and comments" },
       { key: "formats", label: "Formats you'd enjoy making", placeholder: "e.g. templates, short course, coaching, ebook" },
       { key: "audienceSize", label: "Audience size right now", placeholder: "e.g. 2,000 IG followers, 300 email subscribers" },
+      { key: "mineHandle", label: "Mine comments from (your handle or a competitor's)", placeholder: "@handle — we read real comments for problems people have", research: true },
+      { key: "minePlatform", label: "That account is on", type: "select", options: ["Instagram", "TikTok"], research: true },
     ],
   },
   {
@@ -77,6 +79,7 @@ export const TOOLS = [
       { key: "platform", label: "Store platform", type: "select", options: ["Stan Store", "Systeme.io", "Beacons", "Shopify", "Gumroad", "Other"] },
       { key: "products", label: "Your products + prices", type: "textarea", required: true, placeholder: "One per line" },
       { key: "current", label: "What's on your store now (optional)", type: "textarea" },
+      { key: "competitorStores", label: "Competitor store links to study (up to 2)", type: "textarea", placeholder: "https://stan.store/someone\nhttps://beacons.ai/someone", research: true },
       { key: "style", label: "Look and feel" },
     ],
   },
@@ -101,7 +104,9 @@ export const TOOLS = [
     format: "markdown",
     fields: [
       { key: "mode", label: "What do you need", type: "select", options: ["WEEK PLAN", "HOOKS", "SCRIPT", "IDEAS", "REVIEW"] },
-      { key: "platform", label: "Platform", type: "select", options: ["Instagram", "TikTok", "YouTube Shorts", "LinkedIn", "Threads"] },
+      { key: "platform", label: "Platform", type: "select", options: ["Instagram", "TikTok", "YouTube Shorts", "LinkedIn", "Threads"], research: true },
+      { key: "myHandle", label: "Your handle (we pull your recent posts + views)", placeholder: "@yourhandle (Instagram/TikTok)", research: true },
+      { key: "competitors", label: "Competitors to learn from (up to 3)", placeholder: "@one, @two, @three", research: true },
       { key: "topic", label: "Topic / goal this week", type: "textarea", placeholder: "e.g. sell my $47 template, or 'why DMs beat funnels'" },
       { key: "content", label: "Content to review (REVIEW only)", type: "textarea", placeholder: "Paste a script or caption" },
     ],
@@ -130,6 +135,9 @@ export const TOOLS = [
       { key: "goal", label: "Goal", type: "select", options: ["Get leads / email signups", "Sell a low-ticket product", "Book calls", "Webinar registrations"] },
       { key: "budget", label: "Daily budget", placeholder: "e.g. $20/day" },
       { key: "audience", label: "Audience notes (optional)", type: "textarea" },
+      { key: "adKeyword", label: "Search the Meta Ad Library for", placeholder: "e.g. sales coaching, DM setter course", research: true },
+      { key: "adPages", label: "Competitor Facebook pages to study (optional)", type: "textarea", placeholder: "Page URLs or brand names, one per line (up to 3)", research: true },
+      { key: "adCountry", label: "Ad Library country", type: "select", options: ["US", "GB", "CA", "AU", "IE", "NZ"], research: true },
     ],
   },
   {
@@ -140,6 +148,7 @@ export const TOOLS = [
     fields: [
       { key: "type", label: "Partnership type", type: "select", options: ["Recruit affiliates", "Creator collab", "Joint venture", "Podcast guest pitch", "Brand deal pitch"] },
       { key: "target", label: "Who you want to partner with", type: "textarea", placeholder: "A specific person/brand, or the kind of partner" },
+      { key: "partnerSearch", label: "Find real partners on Instagram (search)", placeholder: "e.g. business coach, closer, podcast host", research: true },
       { key: "offer", label: "What you're promoting / offering them", type: "textarea", required: true },
     ],
   },
