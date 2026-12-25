@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>DM Closer promo</title>
+<style>
+@font-face{font-family:Gelasio;src:url(fonts/gelasio-latin-wght-normal.woff2);font-weight:400 700}
+@font-face{font-family:Gelasio;src:url(fonts/gelasio-latin-wght-italic.woff2);font-weight:400 700;font-style:italic}
+*{margin:0;box-sizing:border-box}body{background:#14110c;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#14110c;color:#f4efe4;font-family:Gelasio,Georgia,serif}
+#stage>*{position:absolute}
+#bg{width:540px;height:960px;transform:scale(2);transform-origin:0 0}
+.bub{left:70px;background:#3a3122;border-radius:56px 56px 56px 14px;padding:44px 56px 50px;font-size:96px;line-height:1.08;transform-origin:0 0}
+#them{font-size:124px;padding:52px 64px 60px}
+#composer{left:70px;top:1080px;width:940px;height:172px;border:3px solid #7d6a40;border-radius:86px}
+#typed{left:128px;top:1126px;font-size:62px;line-height:80px;white-space:pre;color:#d9cfb9}
+.panel{background:#292319;border-radius:0 28px 28px 0}
+.k{font:700 32px Inter,sans-serif;letter-spacing:.02em;color:#d8b552}
+#read{left:84px;top:640px;width:926px;height:500px;padding:54px 54px}
+#read .big{font-size:112px;line-height:1.05;margin:34px 0 26px;white-space:nowrap}#read .sub{font-size:72px;line-height:1.14;color:#e9e2d2}
+.m{overflow:hidden}.m>*{display:block}
+.card{left:84px;width:926px;height:300px;padding:40px 44px}
+.card .tx,#sent{font-size:60px;line-height:1.14;width:740px}.card .tx{margin-top:16px}
+#yours{left:70px;top:486px;font-size:40px}
+.bar{background:#c9a227;left:0;top:0}
+#sent{color:#14110c;font-weight:500;left:0;top:0;white-space:normal}
+#dots{display:flex;gap:20px;padding:52px 56px}#dots i{width:26px;height:26px;border-radius:50%;background:#a89c84}
+#name{left:84px;top:800px;font-size:196px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+#tag{left:92px;top:1040px;font-size:68px;white-space:nowrap}#tag em{color:#d8b552}
+#by{left:94px;top:1160px;font:600 34px Inter,sans-serif;color:#a89c84}
+</style>
+<div id="stage"><div id="bg"></div>
+<div id="composer"></div><div id="typed"></div>
+<div id="read" class="panel"><div class="k">The read</div><div class="m"><span class="big"></span></div><div class="m"><span class="sub"></span></div></div>
+<div id="yours" class="k">Your moves</div>
+<div class="bar" id="b0"></div><div class="bar" id="b1"></div><div class="bar" id="b2"></div>
+<div id="sent"></div>
+<div class="bub" id="them"></div><div class="bub" id="dots"><i></i><i></i><i></i></div><div class="bub" id="reply"></div>
+<div id="name">DM Closer</div>
+<div id="tag" class="m"><span>Work the whole <em>conversation.</em></span></div>
+<div id="by" class="m"><span>The Digital Closer</span></div>
+</div><script type="module" src="build/film.js"></script>
