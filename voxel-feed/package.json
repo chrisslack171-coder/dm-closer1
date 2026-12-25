@@ -1,0 +1,1 @@
+{"name":"voxel-feed","private":true,"type":"module","scripts":{"still":"node render.mjs still","video":"node render.mjs video"},"dependencies":{"three":"^0.170.0"}}
