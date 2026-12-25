@@ -15,3 +15,8 @@ Realtor = wild, proud. Buyer = straight man. The camera is the buyer's nervous e
 | 28-30 | Button | REALTOR: It was. |
 
 Hard cuts. No black frames. Lines are printed on blank paper, as the style asks, and spoken.
+
+
+## Built
+
+About 26 seconds, 17 shots. `voice.py` speaks the script and writes `timing.json`; `film.js` and `sound.py` read it; `make.sh` renders the picture, mixes the sound and joins them into `build/open-house.mp4`.
