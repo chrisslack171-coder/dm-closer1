@@ -1,0 +1,51 @@
+const pr = (x, y, z) => { const v = V3(x, y, z
+const ppu = z => 960 / Math.tan(Math.PI / 9) /
+const anc = r => { const m = REGM[r]?.[0]; ret
+  comp = makeComp(document.getElementById('gl'
+  LY = { bg: [L(), L()], ch: [L(), L()], fg: [
+const base = { ax: -1.32, bx: 1.36, dog: 1, ho
+const SHOT = {
+  dog: (u, t) => ({ x: 0, h: 2.5, z: lerp(14.6
+  loves: (u, t) => ({ x: -1.12, h: 2.75, z: le
+  lick: (u, t) => ({ x: -1.15, h: 5.0, z: lerp
+  floors: (u, t) => ({ x: -.02, h: 2.62, z: le
+  getup: (u, t) => ({ x: 1.16, h: 2.5, z: 9.4,
+  dont: (u, t) => ({ x: -1.32, h: 2.42, z: ler
+  sun: (u, t) => ({ x: 0, h: 5.35, z: 14, ty: 
+  wave: (u, t) => ({ x: 0, h: 2.55, z: 12.2, t
+  hands: (u, t) => ({ x: 1.56, h: 2.42, z: 8.9
+  stumps: (u, t) => ({ x: -1.3, h: 2.05, z: 7.
+  tired: (u, t) => ({ x: -1.2, h: 2.65, z: 9.0
+  safe: (u, t) => ({ x: .1, h: 2.2, z: 13, ty:
+  very: (u, t) => ({ x: -1.5, h: 2.3, z: lerp(
+  draw: (u, t) => ({ x: 2, h: 3, z: lerp(15, 1
+  gasp: (u, t) => ({ x: 1.4, h: 2.45, z: lerp(
+  roar: (u, t) => ({ x: 2.0 + Math.sin(t * 60)
+  was: (u, t) => ({ x: -.72, h: 2.75, z: lerp(
+  S0 = TM.shots.find(s => tq < s.e - 1e-4) || 
+  const m = S0.env[Math.min(S0.env.length - 1,
+  cam.position.set(sh.x, sh.h, sh.z); cam.look
+  W.dog.visible = !!sh.dog; W.house.visible = 
+  W.tail.rotation.z = Math.sin(tq * 15) * (sh.
+  const flap = S0.id === 'lick' ? Math.sin(st 
+  W.Ah.rotation.z = sh.aTilt + sh.mA * .05 * M
+  W.Ar.rotation.z = sh.aR + sh.mA * .14; W.Al.
+const at = (x, y, k, a) => (px, py) => [x + k 
+const cut = (L, pts) => { const g = L.g; g.sav
+const onScreen = (x, y, r) => x > -r && x < 10
+const blink = (seed, t = C.BOIL.step) => (t + 
+  const [cx, cy] = M(x, y), R0 = r * K; if (sh
+  cut(F, C.ellipse(cx, cy, R0, R0)); cut(L, C.
+  if (!W.A.visible) return; const [F, L] = LY.
+  for (const s of [-1, 1]) eye(F, L, M, s * 46
+  if (sh.grin) { const h = S0.who === 'A' && s
+  else { const s = S0.id === 'draw'; ln(L, s ?
+  for (let i = 0; i < 7; i++) { const a = -2.5
+  const T = at(...pr(...wp(W.A, 0, 1.68, .4).t
+  if (!W.B.visible) return; const [F, L] = LY.
+  for (const [s, r] of [[-1, 34], [1, 24]]) ey
+  const o = Math.max(sh.mB, sh.shock * .95);
+  if (o > .12) { const m = C.ellipse(0, 0, 18 
+  else ln(L, C.bez([M(-50, 62), M(-34, 44), M(
+  const dy = (C.BOIL.step % 14) * 3; for (cons
+  const a = W.Bl.rotation.z, H = at(...pr(...w

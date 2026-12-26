@@ -1,0 +1,133 @@
+{
+"duration": 34.125,
+"shots": [
+{
+"id": "hook",
+"text": "This cartoon used zero AI video credits.",
+"vs": 0.1,
+"ve": 2.585,
+"s": 0,
+"e": 2.7916666666666665
+},
+{
+"id": "code",
+"text": "Claude drew every frame with code.",
+"vs": 2.835,
+"ve": 4.521,
+"s": 2.7916666666666665,
+"e": 4.666666666666667
+},
+{
+"id": "wall",
+"text": "And it's just one of ninety nine free styles.",
+"vs": 4.721,
+"ve": 6.993,
+"s": 4.666666666666667,
+"e": 7.208333333333333
+},
+{
+"id": "s1",
+"text": "Pop-up paper.",
+"vs": 7.243,
+"ve": 8.096,
+"s": 7.208333333333333,
+"e": 8.125
+},
+{
+"id": "s2",
+"text": "Neon signs.",
+"vs": 8.156,
+"ve": 9.024,
+"s": 8.125,
+"e": 9.041666666666666
+},
+{
+"id": "s3",
+"text": "Toy bricks.",
+"vs": 9.084,
+"ve": 9.842,
+"s": 9.041666666666666,
+"e": 9.833333333333334
+},
+{
+"id": "s4",
+"text": "Even an old silent movie.",
+"vs": 9.902,
+"ve": 11.288,
+"s": 9.833333333333334,
+"e": 11.5
+},
+{
+"id": "page",
+"text": "I put them all on one page for you.",
+"vs": 11.538,
+"ve": 13.1,
+"s": 11.5,
+"e": 13.25
+},
+{
+"id": "type",
+"text": "Type your topic.",
+"vs": 13.3,
+"ve": 14.138,
+"s": 13.25,
+"e": 14.208333333333334
+},
+{
+"id": "tap",
+"text": "Tap a style you like.",
+"vs": 14.258,
+"ve": 15.349,
+"s": 14.208333333333334,
+"e": 15.416666666666666
+},
+{
+"id": "copy",
+"text": "And copy the request.",
+"vs": 15.469,
+"ve": 16.65,
+"s": 15.416666666666666,
+"e": 16.791666666666668
+},
+{
+"id": "paste",
+"text": "Paste it into Claude Code, and you get a test picture first.",
+"vs": 16.85,
+"ve": 19.952,
+"s": 16.791666666666668,
+"e": 20.083333333333332
+},
+{
+"id": "make",
+"text": "If you like it, Claude makes the whole video.",
+"vs": 20.152,
+"ve": 22.243,
+"s": 20.083333333333332,
+"e": 22.75
+},
+{
+"id": "setup",
+"text": "You'll need a paid Claude plan. The setup steps are on the page.",
+"vs": 22.793,
+"ve": 26.401,
+"s": 22.75,
+"e": 26.541666666666668
+},
+{
+"id": "tools",
+"text": "So are twenty five free tools for editing, 3D and sound.",
+"vs": 26.601,
+"ve": 30.007,
+"s": 26.541666666666668,
+"e": 30.208333333333332
+},
+{
+"id": "end",
+"text": "Pick one style, and show us your test picture.",
+"vs": 30.257,
+"ve": 32.604,
+"s": 30.208333333333332,
+"e": 34.125
+}
+]
+}
